@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace GKEnergyPotion
 {
-    /// <summary>A round-bellied flask of blue energy tonic, drawn in code as pixel art (no image files to ship).</summary>
+    /// <summary>A round-bellied tonic flask (blue energy or red health), drawn in code as pixel art (no image files to ship).</summary>
     public static class PotionArt
     {
         public const int W = 18, H = 22, Frames = 4;
@@ -11,8 +11,13 @@ namespace GKEnergyPotion
         static readonly Color32 Clear = new Color32(0, 0, 0, 0);
         static readonly Color32 Line = C("1B1410"), Cork = C("8A5A33"), CorkHi = C("B07A4A"), CorkSh = C("5E3B20");
         static readonly Color32 Glass = C("9FB4B8"), GlassSh = C("6E8487"), Shine = C("F2FAFF");
-        // the same blue as the game's energy bar
-        static readonly Color32 Liquid = C("3E7FD6"), LiquidHi = C("7EC0FF"), LiquidDk = C("23508F"), Bubble = C("CFE9FF");
+        /// <summary>Liquid colours: main, surface highlight, deep shade, bubbles.</summary>
+        public struct Brew { public Color32 Liquid, Hi, Dk, Bubble; public string Name;
+            public Brew(string name, string liquid, string hi, string dk, string bubble) { Name = name; Liquid = C(liquid); Hi = C(hi); Dk = C(dk); Bubble = C(bubble); } }
+
+        // the same blue as the game's energy bar, and the red of its health bar
+        public static readonly Brew Energy = new Brew("energy", "3E7FD6", "7EC0FF", "23508F", "CFE9FF");
+        public static readonly Brew Health = new Brew("health", "C8322B", "F0766B", "7E1A16", "FFD0C8");
         static readonly Color32 Label = C("E9DCBF"), LabelSh = C("CDBB94"), Rune = C("8A3B12");
 
         static Color32 C(string hex) { ColorUtility.TryParseHtmlString("#" + hex, out var c); return c; }
@@ -20,10 +25,10 @@ namespace GKEnergyPotion
         static readonly Dictionary<string, Texture2D> Cache = new Dictionary<string, Texture2D>();
 
         /// <param name="frame">0..Frames-1: bubbles rise and the surface sloshes.</param>
-        public static Texture2D Get(int frame)
+        public static Texture2D Get(Brew brew, int frame)
         {
             frame = ((frame % Frames) + Frames) % Frames;
-            string key = "potion" + frame;
+            string key = brew.Name + frame;
             if (Cache.TryGetValue(key, out var t) && t != null) return t;
             var px = new Color32[W * H];
             void Set(int x, int y, Color32 c) { if (x >= 0 && y >= 0 && x < W && y < H) px[(H - 1 - y) * W + x] = c; }
@@ -38,8 +43,8 @@ namespace GKEnergyPotion
                     float dx = x - cx, dy = y - cy;
                     if (dx * dx + dy * dy > r * r) continue;
                     int wave = (frame % 2 == 0) ? ((x / 3) % 2) : (((x + 2) / 3) % 2);
-                    if (y > surface + wave) Set(x, y, dx > 3.5f || dy > 5.5f ? LiquidDk : Liquid);
-                    else if (y == surface + wave) Set(x, y, LiquidHi);
+                    if (y > surface + wave) Set(x, y, dx > 3.5f || dy > 5.5f ? brew.Dk : brew.Liquid);
+                    else if (y == surface + wave) Set(x, y, brew.Hi);
                     else Set(x, y, Glass);
                 }
             // neck and lip
@@ -58,7 +63,7 @@ namespace GKEnergyPotion
             for (int i = 0; i < bx.Length; i++)
             {
                 int by = 19 - ((frame + i * 2) % Frames) * 2 - i;
-                if (by > surface + 1 && Get(bx[i], by).a > 0 && (by < 13 || by > 16 || bx[i] > 12 || bx[i] < 5)) Set(bx[i], by, Bubble);
+                if (by > surface + 1 && Get(bx[i], by).a > 0 && (by < 13 || by > 16 || bx[i] > 12 || bx[i] < 5)) Set(bx[i], by, brew.Bubble);
             }
             // outline round everything
             var shape = (Color32[])px.Clone();
