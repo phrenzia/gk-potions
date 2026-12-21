@@ -1,4 +1,4 @@
-# GK Energy Potion (Graveyard Keeper mod)
+# GK Potions (Graveyard Keeper mod)
 
 A BepInEx 5 plugin that adds two tonics to the bottom of the screen: a blue **energy tonic** and a red **health tonic**. Click one and that bar is full again.
 
@@ -17,6 +17,8 @@ The flasks are pixel art drawn in code, so there are no image files to ship. Eac
 
 Needs the .NET SDK (8+). `dotnet build -c Release` builds and copies the DLL into
 `<game>/BepInEx/plugins/GKEnergyPotion/`. If the game is installed elsewhere, pass `-p:GameDir="D:\path\to\Graveyard Keeper"`.
+
+The plugin files keep their original name, `GKEnergyPotion`, so updating replaces the copy you already have.
 
 ## Uninstall
 

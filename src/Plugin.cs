@@ -10,7 +10,7 @@ namespace GKEnergyPotion
     /// Two potion slots left of the hotbar (left of the bone steed's slot when that mod is installed):
     /// the blue energy tonic, and the red health tonic to its left. Click one and that bar is full.
     /// </summary>
-    [BepInPlugin("gkenergypotion.tonic", "GK Energy Potion", "0.2.0")]
+    [BepInPlugin("gkenergypotion.tonic", "GK Potions", "0.2.0")]
     public class Plugin : BaseUnityPlugin
     {
         public static ManualLogSource Log;
@@ -61,7 +61,7 @@ namespace GKEnergyPotion
                 Bubble = (p, n) => EffectBubblesManager.ShowStackedHP(p, n),
             });
             new Harmony("gkenergypotion.tonic").PatchAll();
-            Log.LogInfo("GK Energy Potion 0.2.0 loaded (energy and health tonics).");
+            Log.LogInfo("GK Potions 0.2.0 loaded (energy and health tonics).");
         }
 
         void Start() => _steedInstalled = BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey("gkbonesteed.mount");
